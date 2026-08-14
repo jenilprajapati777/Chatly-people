@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat Style AI</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-bg"></div>
+
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">✦</div>
+        <div>
+          <div class="brand-name">Chat Style AI</div>
+          <div class="brand-sub">Private local conversation simulator</div>
+        </div>
+      </div>
+      <div class="local-pill"><span></span> Runs locally</div>
+    </header>
+
+    <nav class="steps" aria-label="Progress">
+      <div class="step active" data-step="1"><b>1</b><span>Upload</span></div>
+      <div class="connector"></div>
+      <div class="step" data-step="2"><b>2</b><span>Configure</span></div>
+      <div class="connector"></div>
+      <div class="step" data-step="3"><b>3</b><span>Train</span></div>
+      <div class="connector"></div>
+      <div class="step" data-step="4"><b>4</b><span>Chat</span></div>
+    </nav>
+
+    <!-- UPLOAD -->
+    <section id="uploadView" class="view active">
+      <div class="hero card">
+        <div class="hero-copy">
+          <div class="eyebrow">PERSONAL AI LAB</div>
+          <h1>Teach an AI your<br><em>conversation style.</em></h1>
+          <p>
+            Upload a WhatsApp <strong>.txt</strong> export, choose the person
+            whose replies you want to learn, configure training, and train
+            the model on your own computer.
+          </p>
+          <div class="privacy-row">
+            <span>🔒</span>
+            <div><strong>Private by design</strong><small>Your chat stays on this computer.</small></div>
+          </div>
+        </div>
+
+        <div class="upload-panel">
+          <label class="dropzone" id="dropzone">
+            <input id="fileInput" type="file" accept=".txt,text/plain">
+            <div class="upload-icon">↑</div>
+            <strong>Drop your WhatsApp chat here</strong>
+            <span>or click to browse a .txt file</span>
+            <small>Nothing is uploaded to a public service.</small>
+          </label>
+          <div id="fileName" class="file-name hidden"></div>
+          <button id="uploadBtn" class="primary full" disabled>
+            Analyze conversation <span>→</span>
+          </button>
+          <div id="uploadError" class="error hidden"></div>
+        </div>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature card"><div class="feature-icon purple">◉</div><strong>Context aware</strong><span>Learns recent conversation patterns.</span></div>
+        <div class="feature card"><div class="feature-icon blue">Aa</div><strong>Natural style</strong><span>Keeps English, Gujarati and mixed text.</span></div>
+        <div class="feature card"><div class="feature-icon green">⚙</div><strong>Your settings</strong><span>You control epochs and model training.</span></div>
+      </div>
+    </section>
+
+    <!-- CONFIGURE -->
+    <section id="selectView" class="view">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">STEP 2 · CONFIGURE</div>
+          <h2>Choose the person & training setup</h2>
+          <p id="chatStats">Conversation analyzed.</p>
+        </div>
+      </div>
+
+      <div class="configure-grid">
+        <div class="card person-card">
+          <div class="card-title">Who should the model learn?</div>
+          <div class="card-help">Select the participant whose response style you want to simulate.</div>
+          <div id="participants" class="choices"></div>
+
+          <div class="selected-person">
+            <span class="check">✓</span>
+            <div>
+              <small>Selected person</small>
+              <strong id="trainSettingsPerson">None selected</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card settings-card">
+          <div class="settings-header">
+            <div>
+              <div class="card-title">Training configuration</div>
+              <div class="card-help">Every value below is sent to the local training backend.</div>
+            </div>
+            <button id="resetSettingsBtn" class="text-btn" type="button">Reset</button>
+          </div>
+
+          <div class="preset-row">
+            <button id="presetQuick" class="preset" type="button"><strong>Quick</strong><span>2 epochs · fast test</span></button>
+            <button id="presetBalanced" class="preset active" type="button"><strong>Balanced</strong><span>3 epochs · recommended</span></button>
+            <button id="presetDeep" class="preset" type="button"><strong>Deep</strong><span>5 epochs · slower</span></button>
+          </div>
+
+          <div class="settings-grid">
+            <label class="setting">
+              <span>Epochs <i>?</i></span>
+              <input id="epochsInput" type="number" min="1" max="100" value="3">
+              <small>Full passes over your training examples.</small>
+            </label>
+            <label class="setting">
+              <span>Context size <i>?</i></span>
+              <input id="contextInput" type="number" min="1" max="100" value="12">
+              <small>Previous chat messages used for each example.</small>
+            </label>
+            <label class="setting">
+              <span>Max sequence length <i>?</i></span>
+              <input id="maxLengthInput" type="number" min="64" max="4096" step="64" value="512">
+              <small>Maximum tokens kept by the model.</small>
+            </label>
+            <label class="setting">
+              <span>Learning rate <i>?</i></span>
+              <input id="learningRateInput" type="number" min="0.000001" max="1" step="0.00001" value="0.0002">
+              <small>How strongly each update changes the adapter.</small>
+            </label>
+            <label class="setting">
+              <span>Batch size <i>?</i></span>
+              <input id="batchSizeInput" type="number" min="1" max="32" value="1">
+              <small>Examples processed per training step.</small>
+            </label>
+            <label class="setting">
+              <span>Gradient accumulation <i>?</i></span>
+              <input id="gradAccumInput" type="number" min="1" max="64" value="4">
+              <small>Accumulate updates before changing weights.</small>
+            </label>
+            <label class="setting">
+              <span>LoRA rank <i>?</i></span>
+              <input id="loraRInput" type="number" min="1" max="128" value="8">
+              <small>Adapter capacity. Higher uses more memory.</small>
+            </label>
+            <label class="setting">
+              <span>LoRA alpha <i>?</i></span>
+              <input id="loraAlphaInput" type="number" min="1" max="256" value="16">
+              <small>Scaling factor for the LoRA adapter.</small>
+            </label>
+            <label class="setting">
+              <span>LoRA dropout <i>?</i></span>
+              <input id="loraDropoutInput" type="number" min="0" max="0.99" step="0.01" value="0.05">
+              <small>Regularization during training.</small>
+            </label>
+          </div>
+
+          <div id="settingsError" class="error hidden"></div>
+
+          <div class="training-note">
+            <span>⚡</span>
+            <div><strong>Start small</strong><p>Use 2–3 epochs first. Once the predictions look right, move the full dataset to a GPU.</p></div>
+          </div>
+
+          <button id="trainBtn" class="primary full" disabled>Start local training <span>→</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRAIN -->
+    <section id="trainView" class="view">
+      <div class="training-card card">
+        <div class="training-top">
+          <div>
+            <div class="eyebrow">STEP 3 · TRAIN</div>
+            <h2>Training your personal model</h2>
+            <p id="trainStatus">Preparing…</p>
+            <p id="trainingSummary" class="training-summary"></p>
+          </div>
+          <div class="training-spinner"></div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+          <div class="progress-row"><strong id="progressPercent">0%</strong><span id="lossText">Loss —</span></div>
+        </div>
+
+        <div class="log-head"><span>LIVE TRAINING LOG</span><span>LOCAL</span></div>
+        <div class="log" id="trainLog"></div>
+      </div>
+    </section>
+
+    <!-- CHAT -->
+    <section id="chatView" class="view">
+      <div class="chat-card card">
+        <header class="chat-header">
+          <div class="chat-person">
+            <div id="chatAvatar" class="avatar">AI</div>
+            <div><div id="chatTitle" class="chat-title">Style Chat</div><div class="chat-sub">Personalized local model</div></div>
+          </div>
+          <div class="ready-pill"><span></span> Model ready</div>
+        </header>
+
+        <div id="messages" class="messages">
+          <div class="bubble ai">Model ready. Say something.</div>
+        </div>
+
+        <div class="composer">
+          <input id="messageInput" placeholder="Type a message…" autocomplete="off">
+          <button id="sendBtn" class="send" aria-label="Send">↑</button>
+        </div>
+        <div class="disclaimer">AI simulation based on the uploaded conversation. It is not the actual person.</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
