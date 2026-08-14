@@ -6,6 +6,18 @@ Private local web app for training a small language model on an exported two-per
 
 Create/activate a Python environment, then:
 
+Windows:
+```bash 
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+MacOS/Linux:
+```bash 
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
 ```bash
 cd backend
 pip install -r requirements.txt
@@ -17,6 +29,10 @@ From the project root:
 
 ```bash
 uvicorn backend.main:app --reload
+```
+If not work run :
+```bash
+uvicorn backend.main:app 
 ```
 
 Open http://127.0.0.1:8000
