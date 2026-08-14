@@ -49,8 +49,81 @@ Open http://127.0.0.1:8000
 7. The resulting adapter is stored under `models/<session_id>/`.
 8. Chat requests use that local adapter.
 
-## 4. Notes
+## 4.How it works
+Step 1 — Upload
+Upload a WhatsApp exported .txt conversation.
 
-- The first model download requires internet access to Hugging Face. After downloading, you can work offline if the model is cached.
-- For a one-year chat, increase `EPOCHS`/`CONTEXT_SIZE` carefully and consider batching/gradient accumulation.
-- This is an AI style simulation, not the actual person. Keep it private and do not use it to impersonate someone deceptively.
+Step 2 — Select a Person
+Choose the participant whose conversational style you want the model to simulate.
+Eg:
+```bash 
+Participants:
+○ A
+○ B
+```
+Selecting B means the model will learn B's response patterns. OR
+Selecting A means the model will learn A's response patterns.
+
+Step 3 Configure Training
+```bash
+Epochs
+Context Size
+Max Sequence Length
+Learning Rate
+Batch Size
+Gradient Accumulation
+LoRA Rank
+LoRA Alpha
+LoRA Dropout
+```
+For a quick local test, start with:
+```bash 
+Epochs: 3
+Context Size: 12
+Max Sequence Length: 512
+Learning Rate: 0.0002
+Batch Size: 1
+Gradient Accumulation: 4
+LoRA Rank: 8
+LoRA Alpha: 16
+LoRA Dropout: 0.05
+```
+
+Step 4 — Local Training
+The backend:
+```bash
+1. Parses the conversation.
+2. Builds context → response training examples.
+3. Loads the base Qwen model.
+4. Applies a LoRA adapter.
+5. Tokenizes the training examples.
+6. Performs response-focused fine-tuning.
+7. Saves the trained adapter locally.
+
+Training progress is streamed to the browser using WebSockets.
+```
+
+##📁 Project Structure
+
+```bash 
+chat-style-ai/
+│
+├── backend/
+│   ├── main.py
+│   └── requirements.txt
+│
+├── frontend/
+│   ├── index.html
+│   ├── app.js
+│   └── style.css
+│
+├── models/
+│   └── .gitkeep
+│
+├── uploads/
+│   └── .gitkeep
+│
+├── .gitignore
+├── README.md
+└── LICENSE
+```
