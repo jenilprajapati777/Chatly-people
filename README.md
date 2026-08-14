@@ -103,7 +103,7 @@ The backend:
 Training progress is streamed to the browser using WebSockets.
 ```
 
-##📁 Project Structure
+## 📁 Project Structure
 
 ```bash 
 chat-style-ai/
